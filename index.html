@@ -76,7 +76,7 @@ dialog input,dialog select{width:100%;padding:10px;border:2px solid var(--m);bor
 <div class="card"><h3>Dukung UMKM lokal</h3>Setiap pesanan membantu penjual di sekitarmu.</div>
 <div class="card"><h3>Sederhana dan nyaman</h3>Tampilan yang langsung bisa dipahami.</div></div></section>
 
-<section class="sell"><h2>Punya usaha makanan?</h2><p>Gabung sebagai penjual di Rafico. Biayanya murah dan produkmu bisa menjangkau lebih banyak pembeli di sekitar kampus.</p><a class="btn" href="https://wa.me/62858835221445" target="_blank" rel="noopener">Daftar lewat WhatsApp</a></section>
+<section class="sell"><h2>Punya usaha makanan?</h2><p>Gabung sebagai penjual di Rafico. Biayanya murah dan produkmu bisa menjangkau lebih banyak pembeli di sekitar kampus.</p><button type="button" class="btn" id="join">Daftarkan produk</button></section>
 
 <section class="soft" id="tentang"><h2>Tentang kami</h2><div class="grid">
 <div><h3>Visi</h3><p>Membangun platform pemesanan makanan berbasis website yang mudah digunakan serta membantu masyarakat menemukan dan memesan berbagai jenis makanan secara online.</p></div>
@@ -100,23 +100,47 @@ dialog input,dialog select{width:100%;padding:10px;border:2px solid var(--m);bor
 <div id="done" hidden><h3>Pesanan diterima (demo)</h3><p id="rc" style="white-space:pre-line;margin:14px 0"></p><button type="button" id="end">Selesai</button></div>
 </dialog>
 
+<dialog id="reg" aria-labelledby="rt">
+<div id="rform"><h3 id="rt">Daftar produk UMKM</h3>
+<label>Nama usaha<input id="us"></label>
+<label>Nama pemilik<input id="ow"></label>
+<label>Nomor WhatsApp<input id="wa" type="tel" placeholder="08..."></label>
+<label>Nama produk<input id="pr" maxlength="40"></label>
+<label>Kategori<select id="ca"><option>Makanan Berat</option><option>Minuman</option><option>Snack</option><option>Lainnya</option></select></label>
+<label>Harga (Rp)<input id="hg" type="number" min="1000" step="500"></label>
+<p style="margin-top:12px">Potongan Rp1.000 untuk setiap pesanan yang berhasil.</p>
+<p id="rerr" role="alert" style="color:#b00020"></p>
+<div class="acts"><button type="button" class="alt" id="rno">Batal</button><button type="button" id="rok">Kirim pendaftaran</button></div></div>
+<div id="rdone" hidden><h3>Produk terdaftar (demo)</h3><p id="rmsg" style="margin:14px 0"></p><button type="button" id="see">Lihat di menu</button></div>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/fontawesome.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/js/brands.min.js"></script>
 <script>
 const menu=[["Nasi Ayam Geprek","Dapur Bu Sari",13000,"Makanan Berat","🍗"],["Nasi Goreng Kampus","Warung Mas Adi",12000,"Makanan Berat","🍳"],["Mie Ayam","Kedai Pak Jono",11000,"Makanan Berat","🍜"],["Es Teh Manis","Teh Teh Corner",4000,"Minuman","🧋"],["Es Jeruk","Segar Kampus",6000,"Minuman","🍊"],["Cireng Bumbu Rujak","Camilan Nia",8000,"Snack","🥟"],["Kentang Goreng","Ngemil Yuk",9000,"Snack","🍟"],["Salad Buah","Buah Kita",10000,"Lainnya","🥗"]];
 const f=document.querySelector('.filter'),l=document.getElementById('list');
-function show(k){l.innerHTML=menu.filter(m=>k=="Semua"||m[3]==k).map(([n,p,h,,e])=>`<article class="card"><div class="pic" aria-hidden="true">${e}</div><h3>${n}</h3><small>${p}</small><div class="price">Rp${h.toLocaleString('id-ID')}<button data-n="${n}">Pesan</button></div></article>`).join('');
+function show(k){l.innerHTML=menu.filter(m=>k=="Semua"||m[3]==k).map(([n,p,h,,e])=>`<article class="card"><div class="pic" aria-hidden="true">${e}</div><h3>${esc(n)}</h3><small>${esc(p)}</small><div class="price">Rp${h.toLocaleString('id-ID')}<button data-i="${menu.findIndex(m=>m[0]===n&&m[1]===p)}">Pesan</button></div></article>`).join('');
 f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent==k))}
 ["Semua","Minuman","Snack","Makanan Berat","Lainnya"].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>show(k);f.append(b)});
 const $=i=>document.getElementById(i),rp=n=>'Rp'+n.toLocaleString('id-ID');let item;
 const qty=()=>Math.min(20,Math.max(1,parseInt($('q').value)||1));
 function sum(){const h=item[2]*qty();$('sub').textContent=rp(h);$('tot').textContent=rp(h+1000)}
-l.onclick=e=>{const n=e.target.dataset.n;if(!n)return;item=menu.find(m=>m[0]==n);$('pt').textContent=n;$('q').value=1;$('err').textContent='';$('form').hidden=false;$('done').hidden=true;sum();$('pay').showModal()};
+l.onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;item=menu[i];$('pt').textContent=item[0];$('q').value=1;$('err').textContent='';$('form').hidden=false;$('done').hidden=true;sum();$('pay').showModal()};
 $('q').oninput=sum;
 $('no').onclick=$('end').onclick=()=>$('pay').close();
 $('ok').onclick=()=>{const nm=$('nm').value.trim(),al=$('al').value.trim();if(!nm||!al){$('err').textContent='Isi nama pemesan dan tujuan antar dulu.';return}
 $('q').value=qty();sum();const mt=$('mt').value,info={'QRIS':'Kode QRIS akan tampil di versi asli.','Transfer bank':'Nomor rekening akan tampil di versi asli.'}[mt]||'Siapkan uang pas saat pesanan tiba.';
 $('rc').textContent=`${qty()} x ${item[0]} (${item[1]})\nPemesan: ${nm}\nAntar ke: ${al}\nPembayaran: ${mt}\nTotal: ${$('tot').textContent}\n\n${info}\nTidak ada uang yang ditagih.`;
 $('form').hidden=true;$('done').hidden=false};
+function esc(v){return v.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let kat;
+$('join').onclick=()=>{['us','ow','wa','pr','hg'].forEach(i=>$(i).value='');$('rerr').textContent='';$('rform').hidden=false;$('rdone').hidden=true;$('reg').showModal()};
+$('rno').onclick=()=>$('reg').close();
+$('rok').onclick=()=>{const v=i=>$(i).value.trim(),h=Number(v('hg'));
+if(['us','ow','wa','pr','hg'].some(i=>!v(i))){$('rerr').textContent='Lengkapi semua isian dulu.';return}
+if(!/^08\d{8,11}$/.test(v('wa'))){$('rerr').textContent='Nomor WhatsApp diawali 08, 10 sampai 13 digit.';return}
+if(!Number.isInteger(h)||h<1000){$('rerr').textContent='Harga minimal Rp1.000.';return}
+kat=v('ca');menu.push([v('pr'),v('us'),h,kat,{'Makanan Berat':'🍛','Minuman':'🥤','Snack':'🍪','Lainnya':'🍽️'}[kat]]);show(kat);
+$('rmsg').textContent=`${v('pr')} dari ${v('us')} sudah masuk kategori ${kat}.`;$('rform').hidden=true;$('rdone').hidden=false};
+$('see').onclick=()=>{$('reg').close();$('menu').scrollIntoView()};
 show("Semua");
 </script></body></html>
